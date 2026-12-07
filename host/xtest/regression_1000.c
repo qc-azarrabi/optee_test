@@ -4123,3 +4123,28 @@ out:
 }
 ADBG_CASE_DEFINE(regression, 1048, xtest_tee_test_1048,
 		 "Test stack canaries");
+
+#ifdef CFG_FFA_MEMORY_TEST
+static void run_ffa_test(ADBG_Case_t *c, uint32_t cmd)
+{
+	TEEC_Session session = { };
+	uint32_t origin = 0;
+	TEEC_Result res = TEEC_SUCCESS;
+
+	res = xtest_teec_open_session(&session, &pta_invoke_tests_ta_uuid, NULL,
+				      &origin);
+	if (!ADBG_EXPECT_TEEC_SUCCESS(c, res))
+		return;
+
+	res = TEEC_InvokeCommand(&session, cmd, NULL, &origin);
+	ADBG_EXPECT_TEEC_SUCCESS(c, res);
+	TEEC_CloseSession(&session);
+}
+
+static void xtest_tee_test_1050(ADBG_Case_t *c)
+{
+	run_ffa_test(c, PTA_INVOKE_TESTS_CMD_FFA_MEMORY);
+}
+ADBG_CASE_DEFINE(regression, 1050, xtest_tee_test_1050,
+		 "FF-A secure memory round trip between OP-TEE partitions");
+#endif
