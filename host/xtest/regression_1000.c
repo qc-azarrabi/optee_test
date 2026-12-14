@@ -4124,7 +4124,7 @@ out:
 ADBG_CASE_DEFINE(regression, 1048, xtest_tee_test_1048,
 		 "Test stack canaries");
 
-#ifdef CFG_FFA_MEMORY_TEST
+#if defined(CFG_FFA_MEMORY_TEST) || defined(CFG_FFA_NOTIF_TEST)
 static void run_ffa_test(ADBG_Case_t *c, uint32_t cmd)
 {
 	TEEC_Session session = { };
@@ -4140,7 +4140,25 @@ static void run_ffa_test(ADBG_Case_t *c, uint32_t cmd)
 	ADBG_EXPECT_TEEC_SUCCESS(c, res);
 	TEEC_CloseSession(&session);
 }
+#endif
 
+#ifdef CFG_FFA_NOTIF_TEST
+static void xtest_tee_test_1049(ADBG_Case_t *c)
+{
+	Do_ADBG_BeginSubCase(c, "Linux schedules FF-A notification delivery");
+	run_ffa_test(c, PTA_INVOKE_TESTS_CMD_FFA_NOTIF);
+	Do_ADBG_EndSubCase(c, NULL);
+
+	Do_ADBG_BeginSubCase(c, "Deliver again after unbind and rebind");
+	run_ffa_test(c, PTA_INVOKE_TESTS_CMD_FFA_NOTIF);
+	Do_ADBG_EndSubCase(c, NULL);
+}
+
+ADBG_CASE_DEFINE(regression, 1049, xtest_tee_test_1049,
+		 "FF-A notifications between OP-TEE partitions");
+#endif
+
+#ifdef CFG_FFA_MEMORY_TEST
 static void xtest_tee_test_1050(ADBG_Case_t *c)
 {
 	run_ffa_test(c, PTA_INVOKE_TESTS_CMD_FFA_MEMORY);
